@@ -37,19 +37,20 @@ import java.util.HashMap;
 import java.util.Map;
 
 import fr.paris.lutece.portal.service.util.AppPropertiesService;
-import fr.paris.lutece.util.httpaccess.HttpAccess;
 import fr.paris.lutece.util.httpaccess.HttpAccessException;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 
 /**
  * 
- * Class containing all the ANTS REST calls
+ * Class containing all the ANTS REST calls, made through the HTTP client dedicated to the ANTS API
  *
  */
+@ApplicationScoped
 public class TaskAntsAppointmentRest {
 
-	private TaskAntsAppointmentRest( )
-	{
-	}
+	@Inject
+	private AntsHttpClient _antsHttpClient;
 	
 	/**
 	 * Add an appointment to the ANTS database through their API, by using
@@ -63,15 +64,13 @@ public class TaskAntsAppointmentRest {
 	 * 				The content of the call's response
 	 * @throws HttpAccessException
 	 */
-	public static String addAntsAppointment( String addAppointmentUrl, String token )
+	public String addAntsAppointment( String addAppointmentUrl, String token )
 			throws HttpAccessException
 	{		
-		HttpAccess httpAccess = new HttpAccess(  );
-		
 		Map<String, String> headersRequest = new HashMap<>( );
         headersRequest.put( AppPropertiesService.getProperty( TaskAntsAppointmentRestConstants.ANTS_TOKEN_HEADER ), token );
 
-        return httpAccess.doPost( addAppointmentUrl, null, null, null, headersRequest );
+        return _antsHttpClient.getHttpAccess( ).doPost( addAppointmentUrl, null, null, null, headersRequest );
 	}
 	
 	/**
@@ -86,15 +85,13 @@ public class TaskAntsAppointmentRest {
 	 * 				The content of the call's response
 	 * @throws HttpAccessException
 	 */
-	public static String deleteAntsAppointment( String deleteAppointmentUrl, String token )
+	public String deleteAntsAppointment( String deleteAppointmentUrl, String token )
 			throws HttpAccessException
 	{		
-		HttpAccess httpAccess = new HttpAccess(  );
-		
 		Map<String, String> headersRequest = new HashMap<>( );
         headersRequest.put( AppPropertiesService.getProperty( TaskAntsAppointmentRestConstants.ANTS_TOKEN_HEADER ), token );
 
-        return httpAccess.doDelete( deleteAppointmentUrl, null, null, headersRequest, null );
+        return _antsHttpClient.getHttpAccess( ).doDelete( deleteAppointmentUrl, null, null, headersRequest, null );
 	}
 	
 	/**
@@ -109,14 +106,12 @@ public class TaskAntsAppointmentRest {
 	 * 				The content of the call's response
 	 * @throws HttpAccessException
 	 */
-	public static String getAntsAppointmentStatus( String getStatusUrl, String token ) 
+	public String getAntsAppointmentStatus( String getStatusUrl, String token ) 
 			throws HttpAccessException
 	{
-		HttpAccess httpAccess = new HttpAccess(  );
-		
 		Map<String, String> headersRequest = new HashMap<>( );
         headersRequest.put( AppPropertiesService.getProperty( TaskAntsAppointmentRestConstants.ANTS_TOKEN_HEADER ), token );
 
-        return httpAccess.doGet( getStatusUrl, null, null, headersRequest );
+        return _antsHttpClient.getHttpAccess( ).doGet( getStatusUrl, null, null, headersRequest );
 	}
 }

@@ -97,6 +97,9 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 	@Named( TaskAntsAppointmentConfigDAO.BEAN_NAME )
 	private TaskAntsAppointmentConfigDAO _task_ants_appointment_dao;	
 
+	@Inject
+	private TaskAntsAppointmentRest _taskAntsAppointmentRest;
+
 	/**
 	 * ANTS' API URLs
 	 */
@@ -449,7 +452,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 	 *            The value of the "meeting_point_id" parameter
 	 * @return the numbers to delete, or null when the status cannot be read or the deletion is refused
 	 */
-	private static List<String> getNumbersToDelete( int idAppointment, List<String> applicationNumberList, String strMeetingPointId )
+	private List<String> getNumbersToDelete( int idAppointment, List<String> applicationNumberList, String strMeetingPointId )
 	{
 		try
 		{
@@ -530,9 +533,9 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 	 * @throws HttpAccessException
 	 * @throws IOException
 	 */
-	public static boolean addAntsAppointmentRestCall( String antsUrl ) throws HttpAccessException, IOException
+	public boolean addAntsAppointmentRestCall( String antsUrl ) throws HttpAccessException, IOException
 	{
-		String response = TaskAntsAppointmentRest.addAntsAppointment( antsUrl, authToken( ) );
+		String response = _taskAntsAppointmentRest.addAntsAppointment( antsUrl, authToken( ) );
 
 		return isAppointmentCreationSuccessful( response );
 	}
@@ -579,9 +582,9 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 	 * @throws HttpAccessException
 	 * @throws IOException
 	 */
-	public static boolean deleteAntsAppointmentRestCall( String antsUrl ) throws HttpAccessException, IOException
+	public boolean deleteAntsAppointmentRestCall( String antsUrl ) throws HttpAccessException, IOException
 	{
-		String response = TaskAntsAppointmentRest.deleteAntsAppointment( antsUrl, authToken( ) );
+		String response = _taskAntsAppointmentRest.deleteAntsAppointment( antsUrl, authToken( ) );
 
 		return isAppointmentDeletionSuccessful( response );
 	}
@@ -698,7 +701,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
      * @return A list of Objects representing the status of the given ANTS application numbers, returns an empty List if no element was found
      * @throws HttpAccessException
      */
-	public static List<AntsStatusResponsePOJO> getAntsStatusResponseAsObjects( List<String> applicationNumberList, String strMeetingPointId )
+	public List<AntsStatusResponsePOJO> getAntsStatusResponseAsObjects( List<String> applicationNumberList, String strMeetingPointId )
 			throws HttpAccessException
 	{
 		String getStatusUrl = buildAntsGetStatusAppointmentUrl( applicationNumberList, strMeetingPointId );
@@ -707,7 +710,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 
 		List<AntsStatusResponsePOJO> statusObjectsList = new ArrayList<>( );
 
-		response = TaskAntsAppointmentRest.getAntsAppointmentStatus( getStatusUrl, authToken( ) );
+		response = _taskAntsAppointmentRest.getAntsAppointmentStatus( getStatusUrl, authToken( ) );
 		AppLogService.debug( "{} - ANTS GET STATUS request successful - Response: {}", BEAN_SERVICE, response );
 
 		// If the HTTP call was made and returned a response
@@ -765,7 +768,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
      *            The value of the "meeting_point_id" parameter
      * @return true if all the application numbers are valid, false otherwise
      */
-    public static boolean isApplicationNumberListValidForCreation( int idAppointment, List<String> applicationNumberList, String strMeetingPointId )
+    public boolean isApplicationNumberListValidForCreation( int idAppointment, List<String> applicationNumberList, String strMeetingPointId )
     {
 		List<AntsStatusResponsePOJO> statusResponseList = null;
 		try
@@ -835,7 +838,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
      *            The value of the "meeting_point_id" parameter
      * @return true if the appointments with the given application numbers can be deleted, false otherwise
      */
-	public static boolean isApplicationNumberListValidForDeletion( int idAppointment, List<String> applicationNumberList, String strMeetingPointId )
+	public boolean isApplicationNumberListValidForDeletion( int idAppointment, List<String> applicationNumberList, String strMeetingPointId )
 	{
 		List<AntsStatusResponsePOJO> statusResponseList = null;
 		try

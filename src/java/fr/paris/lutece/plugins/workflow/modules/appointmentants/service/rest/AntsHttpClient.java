@@ -39,7 +39,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.eclipse.microprofile.config.Config;
 import org.eclipse.microprofile.config.ConfigProvider;
 
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.util.httpaccess.HttpAccess;
 import fr.paris.lutece.util.httpaccess.HttpAccessService;
 import fr.paris.lutece.util.httpaccess.HttpClientConfiguration;
@@ -60,6 +61,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped
 public class AntsHttpClient
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     /** Read timeout of the ANTS calls, in milliseconds (empty: global httpAccess.socketTimeout) */
     public static final String PROPERTY_SOCKET_TIMEOUT = "workflow-appointmentants.ants.api.socketTimeout";
 
@@ -114,7 +116,7 @@ public class AntsHttpClient
         _httpAccessService = new HttpAccessService( configuration );
         _httpAccess = new HttpAccess( _httpAccessService, _httpAccessService );
 
-        AppLogService.info( "{} - socket timeout: {} ms, connection timeout: {} ms, pool: {} connections", LOG_PREFIX,
+        LOGGER.info( "{} - socket timeout: {} ms, connection timeout: {} ms, pool: {} connections", LOG_PREFIX,
                 configuration.getSocketTimeout( ), configuration.getConnectionTimeout( ), nMaxConnections );
     }
 
@@ -132,7 +134,7 @@ public class AntsHttpClient
             }
             catch( IOException e )
             {
-                AppLogService.error( "{} - the HTTP client could not be closed", LOG_PREFIX, e );
+                LOGGER.error( "{} - the HTTP client could not be closed", LOG_PREFIX, e );
             }
         }
     }
@@ -186,7 +188,7 @@ public class AntsHttpClient
         {
             // logged below
         }
-        AppLogService.error( "{} - invalid value '{}' for {}: a strictly positive number of milliseconds or connections is expected, {} is used",
+        LOGGER.error( "{} - invalid value '{}' for {}: a strictly positive number of milliseconds or connections is expected, {} is used",
                 LOG_PREFIX, strValue, strKey, fallback == null ? "the global setting" : fallback );
         return fallback;
     }

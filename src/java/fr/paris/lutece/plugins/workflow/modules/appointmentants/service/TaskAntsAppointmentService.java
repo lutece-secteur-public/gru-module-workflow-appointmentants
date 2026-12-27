@@ -77,7 +77,8 @@ import fr.paris.lutece.plugins.workflow.modules.appointmentants.pojo.AntsStatusR
 import fr.paris.lutece.plugins.workflow.modules.appointmentants.service.rest.TaskAntsAppointmentRest;
 import fr.paris.lutece.plugins.workflow.modules.appointmentants.service.rest.TaskAntsAppointmentRestConstants;
 import fr.paris.lutece.plugins.workflow.modules.appointmentants.util.AntsAppointmentUtils;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPropertiesService;
 import fr.paris.lutece.util.httpaccess.HttpAccessException;
 import fr.paris.lutece.util.url.UrlItem;
@@ -90,6 +91,7 @@ import fr.paris.lutece.util.url.UrlItem;
 @ApplicationScoped
 @Named( TaskAntsAppointmentService.BEAN_SERVICE )
 public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
+	private static final Logger LOGGER = LogManager.getLogger( );
 
 	public static final String BEAN_SERVICE = WorkflowAppointmentAntsPlugin.PLUGIN_NAME + ".taskAntsAppointmentService";
 
@@ -176,7 +178,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 		int nIdFieldEntry = getAntsApplicationFieldId( idTask );
 		if( nIdFieldEntry < 0 )
 		{
-			AppLogService.error( "{} - Task {} has no configuration: the question holding the ANTS numbers was never saved", BEAN_SERVICE, idTask );
+			LOGGER.error( "{} - Task {} has no configuration: the question holding the ANTS numbers was never saved", BEAN_SERVICE, idTask );
 			return false;
 		}
 
@@ -189,7 +191,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 		// If the appointment has no application number(s), then stop the task
 		if( CollectionUtils.isEmpty( applicationNumberList ) )
 		{
-			AppLogService.info( "{} - Appointment with ID {} has no ANTS number", BEAN_SERVICE, idAppointment );
+			LOGGER.info( "{} - Appointment with ID {} has no ANTS number", BEAN_SERVICE, idAppointment );
 			// Return true so the task stops with a positive result
 			return true;
 		}
@@ -219,7 +221,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 						);
 				// Create the appointment on the ANTS database
 				boolean bCreated = addAntsAppointmentRestCall( antsURL );
-				AppLogService.debug( "{} ANTS appointment with number '{}' was {} for appointment with ID {}", BEAN_SERVICE, appplicationNumber,
+				LOGGER.debug( "{} ANTS appointment was {} for a number of the appointment with ID {}", BEAN_SERVICE,
 						bCreated ? "created" : "not created", idAppointment );
 				return bCreated;
 			}, appplicationNumber -> deleteAntsAppointmentRestCall( buildAntsDeleteAppointmentUrl(
@@ -257,7 +259,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 		int nIdFieldEntry = getAntsApplicationFieldId( idTask );
 		if( nIdFieldEntry < 0 )
 		{
-			AppLogService.error( "{} - Task {} has no configuration: the question holding the ANTS numbers was never saved", BEAN_SERVICE, idTask );
+			LOGGER.error( "{} - Task {} has no configuration: the question holding the ANTS numbers was never saved", BEAN_SERVICE, idTask );
 			return false;
 		}
 
@@ -270,7 +272,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 		// If the appointment has no application number(s), then stop the task
 		if( CollectionUtils.isEmpty( applicationNumberList ) )
 		{
-			AppLogService.info( "{} - Appointment with ID {} has no ANTS number", BEAN_SERVICE, idAppointment );
+			LOGGER.info( "{} - Appointment with ID {} has no ANTS number", BEAN_SERVICE, idAppointment );
 			// Return true so the task stops with a positive result
 			return true;
 		}
@@ -304,7 +306,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 						);
 				// Delete the appointment from the ANTS database
 				boolean bDeleted = deleteAntsAppointmentRestCall( antsURL );
-				AppLogService.debug( "{} ANTS appointment with number '{}' was {} for appointment with ID {}", BEAN_SERVICE, appplicationNumber,
+				LOGGER.debug( "{} ANTS appointment was {} for a number of the appointment with ID {}", BEAN_SERVICE,
 						bDeleted ? "deleted" : "not deleted", idAppointment );
 				return bDeleted;
 			} );
@@ -351,7 +353,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 			catch( Exception e )
 			{
 				// a failed call (HTTP error, timeout) is a failure of the task, not a call to skip
-				AppLogService.error( BEAN_SERVICE, e );
+				LOGGER.error( BEAN_SERVICE, e );
 				bResult = false;
 			}
 			if ( !bResult )
@@ -395,13 +397,14 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 				{
 					if ( !undoCall.call( strApplicationNumber ) )
 					{
-						AppLogService.getLogger( ).warn( "{} - ANTS number {} registered by a failed creation could not be deleted again", BEAN_SERVICE, strApplicationNumber );
+						LOGGER.warn( "{} - ANTS number {} of {} of the appointment, registered by a failed creation, could not be deleted again", BEAN_SERVICE,
+								applicationNumberList.indexOf( strApplicationNumber ) + 1, applicationNumberList.size( ) );
 					}
 				}
 				catch( Exception e )
 				{
-					AppLogService.getLogger( ).warn( "{} - ANTS number {} registered by a failed creation could not be deleted again: {}", BEAN_SERVICE, strApplicationNumber,
-							e.getMessage( ) );
+					LOGGER.warn( "{} - ANTS number {} of {} of the appointment, registered by a failed creation, could not be deleted again: {}", BEAN_SERVICE,
+							applicationNumberList.indexOf( strApplicationNumber ) + 1, applicationNumberList.size( ), e.getMessage( ) );
 				}
 			}
 		}
@@ -459,14 +462,14 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 			List<String> numbers = numbersToDelete( applicationNumberList, getAntsStatusResponseAsObjects( applicationNumberList, strMeetingPointId ) );
 			if ( numbers == null )
 			{
-				AppLogService.info( "{} - ANTS appointment not valid for deletion: Appointment {} with ANTS numbers {}", BEAN_SERVICE, idAppointment,
-						applicationNumberList );
+				LOGGER.info( "{} - ANTS appointment not valid for deletion: Appointment {} with {} ANTS number(s)", BEAN_SERVICE, idAppointment,
+						applicationNumberList.size( ) );
 			}
 			return numbers;
 		}
 		catch( Exception e )
 		{
-			AppLogService.error( BEAN_SERVICE, e );
+			LOGGER.error( BEAN_SERVICE, e );
 			return null;
 		}
 	}
@@ -686,7 +689,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 		}
 		catch ( Exception e )
 		{
-			AppLogService.info( "{} removing appointment from ants database: {}", BEAN_SERVICE, e.getMessage( ) );
+			LOGGER.info( "{} removing appointment from ants database: {}", BEAN_SERVICE, e.getMessage( ) );
 		}
 		return oldAppointment;
 	}
@@ -711,7 +714,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 		List<AntsStatusResponsePOJO> statusObjectsList = new ArrayList<>( );
 
 		response = _taskAntsAppointmentRest.getAntsAppointmentStatus( getStatusUrl, authToken( ) );
-		AppLogService.debug( "{} - ANTS GET STATUS request successful - Response: {}", BEAN_SERVICE, response );
+		LOGGER.debug( "{} - ANTS GET STATUS request successful", BEAN_SERVICE );
 
 		// If the HTTP call was made and returned a response
 		if( StringUtils.isNotBlank( response ) )
@@ -722,7 +725,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 			}
 			catch( IOException e)
 			{
-				AppLogService.error( BEAN_SERVICE, e );
+				LOGGER.error( BEAN_SERVICE, e );
 			}
 		}
 		return statusObjectsList;
@@ -778,14 +781,14 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 		}
 		catch ( Exception e )
 		{
-			AppLogService.error( BEAN_SERVICE, e );
+			LOGGER.error( BEAN_SERVICE, e );
 			return false;
 		}
 
 		if( CollectionUtils.isEmpty( statusResponseList ) )
 		{
-			AppLogService.info( "{} - No status retrieved for the ANTS numbers {}",
-					BEAN_SERVICE, Arrays.toString( applicationNumberList.toArray( ) ) );
+			LOGGER.info( "{} - No status retrieved for the {} ANTS number(s) of the appointment {}",
+					BEAN_SERVICE, applicationNumberList.size( ), idAppointment );
 			return false;
 		}
 
@@ -817,9 +820,9 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 			if( !Strings.CS.equals( statusAntsNumber, STATUS_VALIDATED ) ||
 					ArrayUtils.isNotEmpty( listAntsNumberAppointments ) )
 			{
-				AppLogService.info(
-						"{} - ANTS appointment not valid for creation: Appointment {} with ANTS number '{}' has a status '{}' and {} appointment(s)",
-						BEAN_SERVICE, idAppointment, Arrays.toString( applicationNumberList.toArray( ) ), statusAntsNumber, ArrayUtils.getLength( listAntsNumberAppointments ) );
+				LOGGER.info(
+						"{} - ANTS appointment not valid for creation: Appointment {} has an ANTS number with a status '{}' and {} appointment(s)",
+						BEAN_SERVICE, idAppointment, statusAntsNumber, ArrayUtils.getLength( listAntsNumberAppointments ) );
 				return false;
 			}
 		}
@@ -848,14 +851,14 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 		}
 		catch ( Exception e )
 		{
-			AppLogService.error( BEAN_SERVICE, e );
+			LOGGER.error( BEAN_SERVICE, e );
 			return false;
 		}
 
 		if( CollectionUtils.isEmpty( statusResponseList ) )
 		{
-			AppLogService.info( "{} - No status retrieved for the ANTS numbers {}",
-					BEAN_SERVICE, Arrays.toString( applicationNumberList.toArray( ) ) );
+			LOGGER.info( "{} - No status retrieved for the {} ANTS number(s) of the appointment {}",
+					BEAN_SERVICE, applicationNumberList.size( ), idAppointment );
 			return false;
 		}
 
@@ -871,9 +874,9 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 			if( !Strings.CS.equals( statusAntsNumber, STATUS_VALIDATED ) ||
 					ArrayUtils.isEmpty( listAntsNumberAppointments ) )
 			{
-				AppLogService.info(
-						"{} - ANTS appointment not valid for deletion: Appointment {} with ANTS number '{}' has a status '{}' and no appointment",
-						BEAN_SERVICE, idAppointment, Arrays.toString( applicationNumberList.toArray( ) ), statusAntsNumber );
+				LOGGER.info(
+						"{} - ANTS appointment not valid for deletion: Appointment {} has an ANTS number with a status '{}' and no appointment",
+						BEAN_SERVICE, idAppointment, statusAntsNumber );
 				return false;
 			}
 		}
@@ -929,7 +932,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 		}
 		catch( UnsupportedEncodingException e)
 		{
-			AppLogService.error( BEAN_SERVICE, e );
+			LOGGER.error( BEAN_SERVICE, e );
 			return urlToClean;
 		}
 	}
@@ -987,7 +990,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 		else
 		{
 		    // The appointment was not deleted
-		    AppLogService.error( "{} - The ANTS appointment was not deleted. HTTP response: '{}'", BEAN_SERVICE, response );
+		    LOGGER.error( "{} - The ANTS appointment was not deleted. HTTP response: '{}'", BEAN_SERVICE, response );
 		    return false;
 		}
 	}

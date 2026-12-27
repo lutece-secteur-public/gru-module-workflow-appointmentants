@@ -51,7 +51,8 @@ import fr.paris.lutece.plugins.workflowcore.service.resource.IResourceHistorySer
 import fr.paris.lutece.plugins.workflowcore.service.resource.ResourceHistoryService;
 import fr.paris.lutece.plugins.workflowcore.service.task.SimpleTask;
 import fr.paris.lutece.portal.service.i18n.I18nService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * 
@@ -62,6 +63,7 @@ import fr.paris.lutece.portal.service.util.AppLogService;
 @Named( "workflow-appointmentants.taskDeleteAntsAppointment" )
 public class TaskDeleteAntsAppointment extends SimpleTask
 {
+	private static final Logger LOGGER = LogManager.getLogger( );
 	public static final String CLASS_NAME = WorkflowAppointmentAntsPlugin.PLUGIN_NAME + "TaskDeleteAntsAppointment";
 
 	@Inject
@@ -115,7 +117,7 @@ public class TaskDeleteAntsAppointment extends SimpleTask
 		}
 		catch ( Exception e )
 		{
-			AppLogService.error( CLASS_NAME, e );
+			LOGGER.error( CLASS_NAME, e );
 		}
 
 		saveTaskHistory( antsAppointmentHistory, nIdResourceHistory, isTaskResultPositive );

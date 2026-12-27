@@ -462,7 +462,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 			List<String> numbers = numbersToDelete( applicationNumberList, getAntsStatusResponseAsObjects( applicationNumberList, strMeetingPointId ) );
 			if ( numbers == null )
 			{
-				LOGGER.info( "{} - ANTS appointment not valid for deletion: Appointment {} with {} ANTS number(s)", BEAN_SERVICE, idAppointment,
+				LOGGER.warn( "{} - ANTS appointment not valid for deletion: Appointment {} with {} ANTS number(s)", BEAN_SERVICE, idAppointment,
 						applicationNumberList.size( ) );
 			}
 			return numbers;
@@ -787,7 +787,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 
 		if( CollectionUtils.isEmpty( statusResponseList ) )
 		{
-			LOGGER.info( "{} - No status retrieved for the {} ANTS number(s) of the appointment {}",
+			LOGGER.warn( "{} - No status retrieved for the {} ANTS number(s) of the appointment {}",
 					BEAN_SERVICE, applicationNumberList.size( ), idAppointment );
 			return false;
 		}
@@ -820,7 +820,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 			if( !Strings.CS.equals( statusAntsNumber, STATUS_VALIDATED ) ||
 					ArrayUtils.isNotEmpty( listAntsNumberAppointments ) )
 			{
-				LOGGER.info(
+				LOGGER.warn(
 						"{} - ANTS appointment not valid for creation: Appointment {} has an ANTS number with a status '{}' and {} appointment(s)",
 						BEAN_SERVICE, idAppointment, statusAntsNumber, ArrayUtils.getLength( listAntsNumberAppointments ) );
 				return false;
@@ -857,7 +857,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 
 		if( CollectionUtils.isEmpty( statusResponseList ) )
 		{
-			LOGGER.info( "{} - No status retrieved for the {} ANTS number(s) of the appointment {}",
+			LOGGER.warn( "{} - No status retrieved for the {} ANTS number(s) of the appointment {}",
 					BEAN_SERVICE, applicationNumberList.size( ), idAppointment );
 			return false;
 		}
@@ -874,7 +874,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 			if( !Strings.CS.equals( statusAntsNumber, STATUS_VALIDATED ) ||
 					ArrayUtils.isEmpty( listAntsNumberAppointments ) )
 			{
-				LOGGER.info(
+				LOGGER.warn(
 						"{} - ANTS appointment not valid for deletion: Appointment {} has an ANTS number with a status '{}' and no appointment",
 						BEAN_SERVICE, idAppointment, statusAntsNumber );
 				return false;

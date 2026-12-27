@@ -191,7 +191,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 		// If the appointment has no application number(s), then stop the task
 		if( CollectionUtils.isEmpty( applicationNumberList ) )
 		{
-			LOGGER.info( "{} - Appointment with ID {} has no ANTS number", BEAN_SERVICE, idAppointment );
+			LOGGER.debug( "{} - Appointment with ID {} has no ANTS number", BEAN_SERVICE, idAppointment );
 			// Return true so the task stops with a positive result
 			return true;
 		}
@@ -272,7 +272,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 		// If the appointment has no application number(s), then stop the task
 		if( CollectionUtils.isEmpty( applicationNumberList ) )
 		{
-			LOGGER.info( "{} - Appointment with ID {} has no ANTS number", BEAN_SERVICE, idAppointment );
+			LOGGER.debug( "{} - Appointment with ID {} has no ANTS number", BEAN_SERVICE, idAppointment );
 			// Return true so the task stops with a positive result
 			return true;
 		}
@@ -689,7 +689,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 		}
 		catch ( Exception e )
 		{
-			LOGGER.info( "{} removing appointment from ants database: {}", BEAN_SERVICE, e.getMessage( ) );
+			LOGGER.warn( "{} - The previous appointment cannot be read from the request: {}", BEAN_SERVICE, e.getClass( ).getSimpleName( ) );
 		}
 		return oldAppointment;
 	}

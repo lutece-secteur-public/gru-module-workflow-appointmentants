@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.workflow.modules.appointmentants.service;
 
+import fr.paris.lutece.plugins.workflow.modules.appointmentants.service.rest.TaskAntsAppointmentRest;
 import java.util.Locale;
 
 import jakarta.enterprise.context.Dependent;
@@ -117,7 +118,7 @@ public class TaskDeleteAntsAppointment extends SimpleTask
 		}
 		catch ( Exception e )
 		{
-			LOGGER.error( CLASS_NAME, e );
+			LOGGER.error( "{} - ANTS call failed: {}", CLASS_NAME, TaskAntsAppointmentRest.describe( e ) );
 		}
 
 		saveTaskHistory( antsAppointmentHistory, nIdResourceHistory, isTaskResultPositive );

@@ -353,7 +353,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 			catch( Exception e )
 			{
 				// a failed call (HTTP error, timeout) is a failure of the task, not a call to skip
-				LOGGER.error( BEAN_SERVICE, e );
+				LOGGER.error( "{} - ANTS call failed: {}", BEAN_SERVICE, TaskAntsAppointmentRest.describe( e ) );
 				bResult = false;
 			}
 			if ( !bResult )
@@ -469,7 +469,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 		}
 		catch( Exception e )
 		{
-			LOGGER.error( BEAN_SERVICE, e );
+			LOGGER.error( "{} - ANTS call failed: {}", BEAN_SERVICE, TaskAntsAppointmentRest.describe( e ) );
 			return null;
 		}
 	}
@@ -725,7 +725,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 			}
 			catch( IOException e)
 			{
-				LOGGER.error( BEAN_SERVICE, e );
+				LOGGER.error( "{} - ANTS call failed: {}", BEAN_SERVICE, TaskAntsAppointmentRest.describe( e ) );
 			}
 		}
 		return statusObjectsList;
@@ -781,7 +781,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 		}
 		catch ( Exception e )
 		{
-			LOGGER.error( BEAN_SERVICE, e );
+			LOGGER.error( "{} - ANTS call failed: {}", BEAN_SERVICE, TaskAntsAppointmentRest.describe( e ) );
 			return false;
 		}
 
@@ -851,7 +851,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 		}
 		catch ( Exception e )
 		{
-			LOGGER.error( BEAN_SERVICE, e );
+			LOGGER.error( "{} - ANTS call failed: {}", BEAN_SERVICE, TaskAntsAppointmentRest.describe( e ) );
 			return false;
 		}
 

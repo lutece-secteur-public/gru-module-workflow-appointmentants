@@ -33,6 +33,8 @@
  */
 package fr.paris.lutece.plugins.workflow.modules.appointmentants.service.rest;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -113,5 +115,21 @@ public class TaskAntsAppointmentRest {
         headersRequest.put( AppPropertiesService.getProperty( TaskAntsAppointmentRestConstants.ANTS_TOKEN_HEADER ), token );
 
         return _antsHttpClient.getHttpAccess( ).doGet( getStatusUrl, null, null, headersRequest );
+	}
+
+	/**
+	 * Describe a failed call for the logs: the types of the exceptions and the response code, never the message, that may hold the URL with
+	 * the application numbers of the visitor
+	 *
+	 * @param e
+	 *            the exception
+	 * @return the description
+	 */
+	public static String describe( Exception e )
+	{
+		HttpAccessException httpException = ExceptionUtils.throwableOfType( e, HttpAccessException.class );
+		String strCode = httpException == null || httpException.getResponseCode( ) == null ? "" : ", response code " + httpException.getResponseCode( );
+
+		return RepeatedErrorLog.describe( e ) + strCode;
 	}
 }

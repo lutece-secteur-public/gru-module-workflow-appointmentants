@@ -404,7 +404,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 				catch( Exception e )
 				{
 					LOGGER.warn( "{} - ANTS number {} of {} of the appointment, registered by a failed creation, could not be deleted again: {}", BEAN_SERVICE,
-							applicationNumberList.indexOf( strApplicationNumber ) + 1, applicationNumberList.size( ), e.getMessage( ) );
+							applicationNumberList.indexOf( strApplicationNumber ) + 1, applicationNumberList.size( ), TaskAntsAppointmentRest.describe( e ) );
 				}
 			}
 		}
@@ -932,7 +932,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 		}
 		catch( UnsupportedEncodingException e)
 		{
-			LOGGER.error( BEAN_SERVICE, e );
+			LOGGER.error( "{} - A value of the address of the call cannot be encoded", BEAN_SERVICE, e );
 			return urlToClean;
 		}
 	}

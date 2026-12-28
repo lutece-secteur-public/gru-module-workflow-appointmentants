@@ -990,7 +990,7 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 		else
 		{
 		    // The appointment was not deleted
-		    LOGGER.error( "{} - The ANTS appointment was not deleted. HTTP response: '{}'", BEAN_SERVICE, response );
+		    LOGGER.error( "{} - The ANTS appointment was not deleted: the service answered {} deleted row", BEAN_SERVICE, responseObject.getRowcount( ) );
 		    return false;
 		}
 	}

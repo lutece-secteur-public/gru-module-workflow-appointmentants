@@ -187,11 +187,12 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 
 		// Split the potential ANTS application values retrieved from the appointment's Responses
 		List<String> applicationNumberList = splitAntsApplicationValues( strAntsApplicationNumbers, APPLICATION_NUMBERS_SEPARATOR );
+		warnIgnoredNumbers( idAppointment, idTask, strAntsApplicationNumbers, applicationNumberList );
 
 		// If the appointment has no application number(s), then stop the task
 		if( CollectionUtils.isEmpty( applicationNumberList ) )
 		{
-			LOGGER.debug( "{} - Appointment with ID {} has no ANTS number", BEAN_SERVICE, idAppointment );
+			LOGGER.debug( "{} - Appointment with ID {} has no valid ANTS number", BEAN_SERVICE, idAppointment );
 			// Return true so the task stops with a positive result
 			return true;
 		}
@@ -221,8 +222,14 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 						);
 				// Create the appointment on the ANTS database
 				boolean bCreated = addAntsAppointmentRestCall( antsURL );
-				LOGGER.debug( "{} ANTS appointment was {} for a number of the appointment with ID {}", BEAN_SERVICE,
-						bCreated ? "created" : "not created", idAppointment );
+				if ( bCreated )
+				{
+					LOGGER.debug( "{} - ANTS appointment created for a number of the appointment {}", BEAN_SERVICE, idAppointment );
+				}
+				else
+				{
+					LOGGER.warn( "{} - ANTS refused the creation for a number of the appointment {} (task {})", BEAN_SERVICE, idAppointment, idTask );
+				}
 				return bCreated;
 			}, appplicationNumber -> deleteAntsAppointmentRestCall( buildAntsDeleteAppointmentUrl(
 					AppPropertiesService.getProperty( TaskAntsAppointmentRestConstants.ANTS_URL ),
@@ -268,11 +275,12 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 
 		// Split the potential ANTS application values retrieved from the appointment's Responses
 		List<String> applicationNumberList = splitAntsApplicationValues( strAntsApplicationNumbers, APPLICATION_NUMBERS_SEPARATOR );
+		warnIgnoredNumbers( idAppointment, idTask, strAntsApplicationNumbers, applicationNumberList );
 
 		// If the appointment has no application number(s), then stop the task
 		if( CollectionUtils.isEmpty( applicationNumberList ) )
 		{
-			LOGGER.debug( "{} - Appointment with ID {} has no ANTS number", BEAN_SERVICE, idAppointment );
+			LOGGER.debug( "{} - Appointment with ID {} has no valid ANTS number", BEAN_SERVICE, idAppointment );
 			// Return true so the task stops with a positive result
 			return true;
 		}
@@ -1018,6 +1026,38 @@ public class TaskAntsAppointmentService implements ITaskAntsAppointmentService {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Tells how many numbers typed by the user are ignored because of their format: these numbers are never declared to the ANTS, although the task
+	 * does not fail. The numbers themselves are not written.
+	 *
+	 * @param idAppointment
+	 * 				ID of the appointment
+	 * @param idTask
+	 * 				ID of the task
+	 * @param strTypedNumbers
+	 * 				The numbers as they were typed
+	 * @param listKept
+	 * 				The well-formed numbers
+	 */
+	private static void warnIgnoredNumbers( int idAppointment, int idTask, String strTypedNumbers, List<String> listKept )
+	{
+		int nIgnored = countIgnoredNumbers( strTypedNumbers, listKept );
+		if( nIgnored > 0 )
+		{
+			LOGGER.warn( "{} - Appointment {}: {} ANTS number(s) ignored because of their format (task {})", BEAN_SERVICE, idAppointment, nIgnored, idTask );
+		}
+	}
+
+	static int countIgnoredNumbers( String strTypedNumbers, List<String> listKept )
+	{
+		if( StringUtils.isBlank( strTypedNumbers ) )
+		{
+			return 0;
+		}
+		long lTyped = Arrays.stream( StringUtils.split( strTypedNumbers, APPLICATION_NUMBERS_SEPARATOR ) ).filter( StringUtils::isNotBlank ).count( );
+		return (int) lTyped - listKept.size( );
 	}
 
 	/**

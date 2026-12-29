@@ -175,4 +175,15 @@ public class TaskAntsAppointmentServiceTest extends LuteceTestCase
         status.setAppointments( appointments );
         return status;
     }
+
+    /**
+     * The numbers dropped because of their format are counted, not the empty values.
+     */
+    @Test
+    public void testCountIgnoredNumbers( )
+    {
+        String strTyped = " AB12345678 ,x&meeting_point_id=1, ,CD1234567";
+        assertEquals( 2, TaskAntsAppointmentService.countIgnoredNumbers( strTyped, TaskAntsAppointmentService.splitAntsApplicationValues( strTyped, "," ) ) );
+        assertEquals( 0, TaskAntsAppointmentService.countIgnoredNumbers( null, List.of( ) ) );
+    }
 }
